@@ -12,22 +12,29 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      - name: Setup Java JDK
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 20
 
-      - name: Install Bubblewrap CLI
-        run: npm install -g @bubblewrap/cli
+      - name: Install PWABuilder CLI
+        run: npm install -g @pwabuilder/cli
 
-      - name: Build APK using Bubblewrap
+      - name: Generate Android Project & Build APK
         run: |
           echo "Building APK for URL: ${{ github.event.client_payload.web_url }}"
-          npx @bubblewrap/cli init --manifest="${{ github.event.client_payload.web_url }}/manifest.json" --directory=app || true
-          cd app && npx @bubblewrap/cli build || true
+          pwa2apk -u "${{ github.event.client_payload.web_url }}" -o ./output || true
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Generated-Web-APK
-          path: app/*.apk
+          path: |
+            output/*.apk
+            *.apk
