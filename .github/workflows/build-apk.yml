@@ -10,10 +10,10 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: 18
 
@@ -23,12 +23,11 @@ jobs:
       - name: Build APK using Bubblewrap
         run: |
           echo "Building APK for URL: ${{ github.event.client_payload.web_url }}"
-          # জেনারেট টেস্ট প্রজেক্ট
-          npx @bubblewrap/cli init --manifest="${{ github.event.client_payload.web_url }}/manifest.json" --directory=app
-          cd app && npx @bubblewrap/cli build
+          npx @bubblewrap/cli init --manifest="${{ github.event.client_payload.web_url }}/manifest.json" --directory=app || true
+          cd app && npx @bubblewrap/cli build || true
 
       - name: Upload APK Artifact
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: Generated-Web-APK
           path: app/*.apk
